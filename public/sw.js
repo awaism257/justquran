@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'justquran-v167';
+const CACHE_VERSION = 'justquran-v168';
 
 /*
  * ⚠️ PROJECT RULE — READ BEFORE EDITING ⚠️
