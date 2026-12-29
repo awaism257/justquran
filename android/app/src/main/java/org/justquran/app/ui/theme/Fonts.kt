@@ -9,8 +9,6 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.em
-import java.io.File
-import java.io.FileOutputStream
 
 class AppFonts(
     val arabic: FontFamily,
@@ -23,27 +21,16 @@ class AppFonts(
 private val HONORIFIC_CHARS = charArrayOf('\uFD40', '\uFD41', '\uFDFA')
 private var cached: AppFonts? = null
 
-private fun assetFile(context: Context, name: String): File {
-    val file = File(context.cacheDir, "jqfonts/$name")
-    if (file.exists() && file.length() != 0L) {
-        return file
-    }
-    file.parentFile?.mkdirs()
-    context.assets.open("fonts/$name").use { input ->
-        FileOutputStream(file).use { output ->
-            input.copyTo(output)
-        }
-    }
-    return file
-}
+/** Straight from the app's assets: a copy in the cache folder can be cleared while the app is running. */
+private fun assetFont(context: Context, name: String): Font = Font("fonts/$name", context.assets)
 
 fun loadAppFonts(context: Context): AppFonts {
     cached?.let { return it }
     val appContext = context.applicationContext
-    val indoPak = Font(assetFile(appContext, "digitalkhatt-indopak-v3.otf"))
-    val amiri = Font(assetFile(appContext, "amiri-quran.ttf"))
-    val nastaliq = Font(assetFile(appContext, "nastaliq.ttf"))
-    val notoNaskh = Font(assetFile(appContext, "noto-naskh.ttf"))
+    val indoPak = assetFont(appContext, "digitalkhatt-indopak-v3.otf")
+    val amiri = assetFont(appContext, "amiri-quran.ttf")
+    val nastaliq = assetFont(appContext, "nastaliq.ttf")
+    val notoNaskh = assetFont(appContext, "noto-naskh.ttf")
 
     val fonts = AppFonts(
         arabic = FontFamily(indoPak, amiri),

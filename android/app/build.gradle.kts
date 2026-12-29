@@ -16,8 +16,8 @@ android {
         applicationId = "org.justquran.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 91
-        versionName = "2.2.76"
+        versionCode = 92
+        versionName = "2.2.77"
     }
 
     dependenciesInfo {

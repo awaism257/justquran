@@ -40,7 +40,6 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -65,7 +64,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import org.justquran.app.audio.ChainLogic
 import org.justquran.app.data.AppSettings
 import org.justquran.app.data.SurahMeta
@@ -379,7 +380,10 @@ fun PagedMushafView(
     val colors = if (settings.alwaysCreamPage) LightAppColors else appColors
     val fontArScale = if (settings.fontAr > 0) settings.fontAr else 100
     val fontAr = (fontArScale * 23.0f) / 100.0f
-    val textMeasurer = rememberTextMeasurer()
+    // No layout cache: whole-surah layouts are large, and the pages are cached below.
+    val textMeasurer = rememberTextMeasurer(cacheSize = 0)
+    // The page count runs off the main thread, so it needs a measurer of its own.
+    val countMeasurer = rememberTextMeasurer(cacheSize = 0)
     val density = LocalDensity.current
 
     val curSurah = remember { mutableIntStateOf(surah) }
@@ -538,9 +542,11 @@ fun PagedMushafView(
                             }
                             for (s in 1..114) {
                                 if (pageCounts[s] == null) {
-                                    val count = paginateSurah(textMeasurer, appFonts, versesOf(s), s, fontAr, density.fontScale, textW, maxH, bandMetrics, safetyPx).ranges.size
+                                    val surahVerses = versesOf(s)
+                                    val count = withContext(Dispatchers.Default) {
+                                        paginateSurah(countMeasurer, appFonts, surahVerses, s, fontAr, density.fontScale, textW, maxH, bandMetrics, safetyPx).ranges.size
+                                    }
                                     pageCounts[s] = count
-                                    withFrameNanos { }
                                 }
                             }
                             mushafPageCountCache[countKey] = HashMap(pageCounts)

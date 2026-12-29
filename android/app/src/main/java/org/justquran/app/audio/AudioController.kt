@@ -92,9 +92,10 @@ class AudioController(
     private var triedFallback: Boolean = false
     private var chainMode: String? = null
 
-    private val artworkBytes: ByteArray by lazy {
-        appContext.resources.openRawResource(R.drawable.media_artwork).use { it.readBytes() }
-    }
+    // Passed by reference: artwork bytes are copied into every MediaItem, which
+    // ran a long surah's queue (hundreds of items) out of memory.
+    private val artworkUri: Uri =
+        Uri.parse("android.resource://${appContext.packageName}/${R.drawable.media_artwork}")
 
     private val playerListener = object : Player.Listener {
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
@@ -488,7 +489,7 @@ class AudioController(
                     .setTitle(title)
                     .setDisplayTitle(title)
                     .setArtist(RECITER)
-                    .setArtworkData(artworkBytes, MediaMetadata.PICTURE_TYPE_FRONT_COVER)
+                    .setArtworkUri(artworkUri)
                     .build()
             )
             .build()
@@ -511,7 +512,7 @@ class AudioController(
                     .setTitle(title)
                     .setDisplayTitle(title)
                     .setArtist("English narration · Ollie")
-                    .setArtworkData(artworkBytes, MediaMetadata.PICTURE_TYPE_FRONT_COVER)
+                    .setArtworkUri(artworkUri)
                     .build()
             )
             .build()
@@ -534,7 +535,7 @@ class AudioController(
                     .setTitle(title)
                     .setDisplayTitle(title)
                     .setArtist("Urdu narration · Jalandhari")
-                    .setArtworkData(artworkBytes, MediaMetadata.PICTURE_TYPE_FRONT_COVER)
+                    .setArtworkUri(artworkUri)
                     .build()
             )
             .build()
